@@ -58,9 +58,15 @@ Firefox clears temporary add-ons when it restarts. Use **Reload** in `about:debu
 
 Select **Include textures (ZIP)** for OBJ, GLB, or FBX to package the model with a `textures/` folder. This option saves images embedded in the decoded model. STL stores geometry for 3D printing.
 
-For Roblox Studio, select **GLB** and turn on **Roblox UV fix** before downloading. The same option is available for FBX and textured OBJ ZIP exports.
+For Roblox Studio, turn on **Roblox fix** when exporting GLB, FBX, or a textured OBJ ZIP. For high-poly models, select **FBX** to split large static meshes. Leave **Merge Meshes** off in the Studio importer so it keeps the smaller parts.
 
 ## Update log
+
+### v1.1.1
+
+- Fixed an FBX export issue in Chrome and Firefox that could cause visible artifacts when Roblox Studio simplified oversized meshes during import.
+- **Roblox fix** now splits large static FBX meshes into parts of 20,000 triangles or fewer while preserving the original triangles, normals, UVs, and material assignments.
+- The exporter reports oversized meshes it cannot split, such as skinned meshes and meshes with morph targets.
 
 ### v1.1.0
 

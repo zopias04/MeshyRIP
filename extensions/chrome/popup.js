@@ -1,5 +1,6 @@
 import { normalizeTextures } from "./normalize-textures.js";
 import { createPreview, disposeModel, loadModel } from "./preview.js";
+import { splitRobloxFbxMeshes } from "./roblox-fbx.js";
 import { bakeRobloxUvs } from "./roblox-uv.js";
 import { collectTextures, exportTexturedObj, zipModel } from "./texture-archive.js";
 import { exportFbx } from "./vendor/preview-engine.js";
@@ -248,15 +249,18 @@ function updateFormatControls() {
   robloxUvFix.disabled = includeTextures.disabled || (format === "obj" && !includeTextures.checked);
   textureHelp.textContent = format === "obj" && !includeTextures.checked
     ? "Choose Include textures to export OBJ UVs and materials."
-    : supportsTextures
-      ? "Adds a textures folder for images embedded in the model."
-      : "STL does not support textures.";
+    : format === "fbx" && robloxUvFix.checked
+      ? "Splits large static meshes at 20,000 triangles and bakes UV transforms."
+      : supportsTextures
+        ? "Adds a textures folder for images embedded in the model."
+        : "STL does not support textures.";
   const suffix = supportsTextures && includeTextures.checked ? " ZIP" : "";
   convertButton.textContent = `Download ${format.toUpperCase()}${suffix}`;
 }
 
 formatSelect.addEventListener("change", updateFormatControls);
 includeTextures.addEventListener("change", updateFormatControls);
+robloxUvFix.addEventListener("change", updateFormatControls);
 
 convertButton.addEventListener("click", async () => {
   const url = linksSelect.value;
@@ -275,10 +279,14 @@ convertButton.addEventListener("click", async () => {
     const glb = fixUvs ? await bakeRobloxUvs(decoded) : decoded;
     let output = glb;
     let textureCount = 0;
+    let meshSplit;
     if (format === "fbx" || asZip) {
       const model = await loadModel(glb);
       try {
-        if (format === "fbx") output = await exportFbx(model.scene, model.animations);
+        if (format === "fbx") {
+          if (fixUvs) meshSplit = splitRobloxFbxMeshes(model.scene);
+          output = await exportFbx(model.scene, model.animations);
+        }
         if (asZip) {
           const textures = await collectTextures(model.parser);
           textureCount = textures.size;
@@ -296,9 +304,12 @@ convertButton.addEventListener("click", async () => {
     const mimeTypes = { stl: "model/stl", obj: "model/obj", glb: "model/gltf-binary", fbx: "application/octet-stream" };
     const mimeType = asZip ? "application/zip" : mimeTypes[format];
     await downloadBlob(new Blob([output], { type: mimeType }), `${baseName}.${asZip ? "zip" : format}`);
-    statusEl.textContent = asZip
+    const result = asZip
       ? `ZIP generated with ${textureCount} embedded texture file(s).`
       : `${format.toUpperCase()} generated.`;
+    const splitNote = meshSplit?.extraParts ? ` Added ${meshSplit.extraParts} mesh parts for Roblox.` : "";
+    const skippedNote = meshSplit?.skipped ? ` ${meshSplit.skipped} mesh(es) still exceed Roblox's triangle limit.` : "";
+    statusEl.textContent = result + splitNote + skippedNote;
   } catch (error) {
     statusEl.textContent = `Error: ${error.message}`;
   } finally {
