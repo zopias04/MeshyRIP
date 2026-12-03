@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "meshyRIP",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Previews Meshy models and exports them as STL, OBJ, GLB, or FBX.",
   "icons": {
     "256": "logo.png"

@@ -41,10 +41,16 @@
         <option value="fbx">FBX (includes base color textures)</option>
       </select>
 
-      <label class="texture-option">
-        <input id="include-textures" type="checkbox" disabled aria-describedby="texture-help">
-        <span>Include textures (ZIP)</span>
-      </label>
+      <div class="export-options">
+        <label class="texture-option">
+          <input id="include-textures" type="checkbox" disabled aria-describedby="texture-help">
+          <span>Include textures (ZIP)</span>
+        </label>
+        <label class="texture-option" title="Bake texture transforms into one UV set for Roblox imports">
+          <input id="roblox-uv-fix" type="checkbox" disabled aria-describedby="texture-help">
+          <span>Roblox UV fix</span>
+        </label>
+      </div>
       <p id="texture-help">STL does not support textures.</p>
 
       <div class="row">

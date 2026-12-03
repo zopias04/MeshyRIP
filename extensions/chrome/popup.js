@@ -1,5 +1,6 @@
 import { normalizeTextures } from "./normalize-textures.js";
 import { createPreview, disposeModel, loadModel } from "./preview.js";
+import { bakeRobloxUvs } from "./roblox-uv.js";
 import { collectTextures, exportTexturedObj, zipModel } from "./texture-archive.js";
 import { exportFbx } from "./vendor/preview-engine.js";
 
@@ -16,6 +17,7 @@ const previewDetails = document.getElementById("preview-details");
 const textureStatus = document.getElementById("texture-status");
 const resetView = document.getElementById("reset-view");
 const includeTextures = document.getElementById("include-textures");
+const robloxUvFix = document.getElementById("roblox-uv-fix");
 const textureHelp = document.getElementById("texture-help");
 const sandboxReady = document.readyState === "complete" ? Promise.resolve() : new Promise((resolve) => {
   window.addEventListener("load", resolve, { once: true });
@@ -30,7 +32,7 @@ function setBusy(isBusy, text) {
   scanButton.disabled = isBusy;
   linksSelect.disabled = isBusy;
   formatSelect.disabled = isBusy;
-  includeTextures.disabled = isBusy || formatSelect.value === "stl";
+  updateFormatControls();
   convertButton.disabled = isBusy || !linksSelect.value;
   progress.hidden = !isBusy;
   statusEl.textContent = text;
@@ -243,9 +245,12 @@ function updateFormatControls() {
   const format = formatSelect.value;
   const supportsTextures = format !== "stl";
   includeTextures.disabled = !supportsTextures || formatSelect.disabled;
-  textureHelp.textContent = supportsTextures
-    ? "Adds a textures folder for images embedded in the model."
-    : "STL does not support textures.";
+  robloxUvFix.disabled = includeTextures.disabled || (format === "obj" && !includeTextures.checked);
+  textureHelp.textContent = format === "obj" && !includeTextures.checked
+    ? "Choose Include textures to export OBJ UVs and materials."
+    : supportsTextures
+      ? "Adds a textures folder for images embedded in the model."
+      : "STL does not support textures.";
   const suffix = supportsTextures && includeTextures.checked ? " ZIP" : "";
   convertButton.textContent = `Download ${format.toUpperCase()}${suffix}`;
 }
@@ -263,9 +268,11 @@ convertButton.addEventListener("click", async () => {
   try {
     const format = formatSelect.value;
     const asZip = includeTextures.checked && format !== "stl";
+    const fixUvs = robloxUvFix.checked && !robloxUvFix.disabled;
     const baseName = baseNameFromUrl(url);
     setBusy(true, `Preparing ${format.toUpperCase()}${asZip ? " ZIP" : ""}…`);
-    const glb = await getDecodedModel(url);
+    const decoded = await getDecodedModel(url);
+    const glb = fixUvs ? await bakeRobloxUvs(decoded) : decoded;
     let output = glb;
     let textureCount = 0;
     if (format === "fbx" || asZip) {

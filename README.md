@@ -58,6 +58,15 @@ Firefox clears temporary add-ons when it restarts. Use **Reload** in `about:debu
 
 Select **Include textures (ZIP)** for OBJ, GLB, or FBX to package the model with a `textures/` folder. This option saves images embedded in the decoded model. STL stores geometry for 3D printing.
 
+For Roblox Studio, select **GLB** and turn on **Roblox UV fix** before downloading. The same option is available for FBX and textured OBJ ZIP exports.
+
+## Update log
+
+### v1.1.0
+
+- Added **Roblox UV fix** to Chrome and Firefox. This optional export setting bakes glTF texture offsets, rotation, and scale into the model's UV coordinates, so Studio can use the corrected mapping directly.
+- The fix supports models that share a single static UV mapping across the textures in each material. If a material uses different mappings, turn the option off to export that model with its original mapping.
+
 ## Project structure
 
 ```text
