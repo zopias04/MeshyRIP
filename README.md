@@ -74,7 +74,3 @@ The `vendor/` directory in each extension contains the preview and export librar
 ## Credits
 
 Inspired by and adapted from [Meshy AI To STL by ChesterTheCatt](https://github.com/ChesterTheCatt/meshy-ai-to-stl).
-
-The upstream repository did not list a license when this adaptation was prepared.
-
-The bundled Three.js, Comfy Org FBX exporter, and fflate license notices are in each extension's `vendor/` directory. Meshy supplies the decoder separately.
