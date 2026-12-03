@@ -1,0 +1,10 @@
+/extensions/*/vendor/mesh_loader.js
+/extensions/*/vendor/mesh_loader.wasm
+*.xpi
+*.log
+.env
+.env.*
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini

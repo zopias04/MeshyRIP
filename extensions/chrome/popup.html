@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>meshyRIP</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <img src="logo.png" width="46" height="46" alt="">
+          <h1>meshyRIP</h1>
+        </div>
+        <button id="scan" type="button" title="Refresh current tab scan">Refresh</button>
+      </header>
+
+      <select id="links" size="3" aria-label="Detected Meshy models"></select>
+
+      <section class="preview" aria-labelledby="preview-title">
+        <div class="preview-heading">
+          <h2 id="preview-title">3D preview</h2>
+          <button id="reset-view" type="button" hidden>Reset view</button>
+        </div>
+        <div class="preview-stage">
+          <canvas id="model-canvas" aria-label="Interactive 3D model preview" hidden></canvas>
+          <p id="preview-status" role="status">Select a model to preview.</p>
+        </div>
+        <div id="preview-details" class="preview-details" hidden>
+          <span>Drag to rotate · Scroll to zoom</span>
+          <span id="texture-status"></span>
+        </div>
+      </section>
+
+      <label for="format">Output format</label>
+      <select id="format">
+        <option value="stl">STL (geometry only)</option>
+        <option value="obj">OBJ (textures with ZIP)</option>
+        <option value="glb">GLB (keeps embedded textures)</option>
+        <option value="fbx">FBX (includes base color textures)</option>
+      </select>
+
+      <label class="texture-option">
+        <input id="include-textures" type="checkbox" disabled aria-describedby="texture-help">
+        <span>Include textures (ZIP)</span>
+      </label>
+      <p id="texture-help">STL does not support textures.</p>
+
+      <div class="row">
+        <button id="convert" type="button">Download STL</button>
+      </div>
+
+      <progress id="progress" hidden></progress>
+      <p id="status">Ready.</p>
+    </main>
+
+    <iframe id="sandbox" src="sandbox.html" hidden></iframe>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

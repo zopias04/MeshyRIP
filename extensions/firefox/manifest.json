@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "meshyRIP",
+  "version": "0.2.4",
+  "description": "Previews Meshy models and exports them as STL, OBJ, GLB, or FBX.",
+  "icons": {
+    "256": "logo.png"
+  },
+  "action": {
+    "default_title": "meshyRIP",
+    "default_icon": "logo.png",
+    "default_popup": "popup.html"
+  },
+  "permissions": [
+    "activeTab",
+    "downloads",
+    "scripting",
+    "webRequest"
+  ],
+  "host_permissions": [
+    "https://*.meshy.ai/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.meshy.ai/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "sandbox": {
+    "pages": [
+      "sandbox.html"
+    ]
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; connect-src https://*.meshy.ai blob: data:; img-src 'self' blob: data:",
+    "sandbox": "sandbox allow-scripts allow-downloads; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; child-src 'self'; connect-src 'self'"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "vendor/mesh_loader.js",
+        "vendor/mesh_loader.wasm",
+        "sandbox.js",
+        "glb.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "meshy-to-stl-firefox@local",
+      "strict_min_version": "154.0"
+    }
+  }
+}
